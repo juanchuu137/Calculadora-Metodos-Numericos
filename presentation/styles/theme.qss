@@ -201,3 +201,27 @@ QLineEdit {
     padding: 5px;
 }
 
+
+
+/* Página con scroll */
+
+QScrollArea {
+    background-color: transparent;
+    border: none;
+}
+
+#pageContent {
+    background-color: #F2F5F9;
+}
+
+/* Área de resultados */
+
+#resultsText {
+    color: #203754;
+    background-color: #F8FAFC;
+    border: 1px solid #DCE4ED;
+    border-radius: 5px;
+    padding: 8px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+}

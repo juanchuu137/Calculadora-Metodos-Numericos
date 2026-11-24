@@ -1,25 +1,34 @@
-
-from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QLabel,
-    QFrame
-)
+from PySide6.QtWidgets import QFrame, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 
 class MethodPage(QWidget):
+    """Página base de un método: título, descripción y un área con scroll.
+
+    Las vistas hijas agregan su contenido a `self.main_layout`. Si el contenido
+    no cabe en la ventana, aparece una barra de desplazamiento en lugar de
+    comprimir los componentes.
+    """
 
     def __init__(self, title, description):
         super().__init__()
 
-        self.setup_ui(title, description)
+        # Contenedor exterior con scroll
+        outer_layout = QVBoxLayout(self)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
 
-    def setup_ui(self, title, description):
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        outer_layout.addWidget(scroll)
 
-        self.main_layout = QVBoxLayout(self)
-        layout = self.main_layout
-        layout.setContentsMargins(35, 30, 35, 30)
-        layout.setSpacing(15)
+        # Contenido real de la página
+        content = QWidget()
+        content.setObjectName("pageContent")
+        scroll.setWidget(content)
+
+        self.main_layout = QVBoxLayout(content)
+        self.main_layout.setContentsMargins(35, 30, 35, 30)
+        self.main_layout.setSpacing(15)
 
         heading = QLabel(title)
         heading.setObjectName("pageTitle")
@@ -27,16 +36,5 @@ class MethodPage(QWidget):
         subtitle = QLabel(description)
         subtitle.setObjectName("pageSubtitle")
 
-        placeholder = QFrame()
-        placeholder.setObjectName("contentPanel")
-
-        panel_layout = QVBoxLayout(placeholder)
-
-        message = QLabel(
-            "Aquí construiremos el formulario y los parámetros "
-            "del método."
-        )
-        message.setObjectName("placeholderText")
-
-        layout.addWidget(heading)
-        layout.addWidget(subtitle)
+        self.main_layout.addWidget(heading)
+        self.main_layout.addWidget(subtitle)
