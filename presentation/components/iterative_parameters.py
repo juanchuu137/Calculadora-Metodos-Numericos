@@ -1,0 +1,149 @@
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QComboBox,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+)
+
+from presentation.components.input_utils import parse_float
+
+
+class IterativeParametersInput(QGroupBox):
+    """Parámetros de un método iterativo (Jacobi, Gauss-Seidel).
+
+    Contiene el vector inicial, la tolerancia, el máximo de iteraciones y el
+    tipo de error. Se adapta a la dimensión de la matriz con `set_dimension`.
+    """
+
+    ROW_HEIGHT = 36
+    HEADER_HEIGHT = 36
+
+    ERROR_TYPES = [
+        ("Absoluto", "absolute"),
+        ("Relativo", "relative"),
+    ]
+
+    def __init__(self, dimension=3, parent=None):
+        super().__init__("Parámetros del método", parent)
+
+        self.dimension = dimension
+
+        self.create_widgets()
+        self.create_layout()
+        self.update_table()
+
+    def create_widgets(self):
+        self.x0_label = QLabel("Vector inicial x₀ (una celda vacía se toma como 0):")
+
+        self.x0_table = QTableWidget()
+        self.x0_table.verticalHeader().setVisible(False)
+        self.x0_table.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        self.x0_table.setVerticalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        self.x0_table.horizontalHeader().setFixedHeight(self.HEADER_HEIGHT)
+        self.x0_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch
+        )
+        self.x0_table.verticalHeader().setDefaultSectionSize(self.ROW_HEIGHT)
+
+        self.tolerance_input = QLineEdit("1e-6")
+        self.tolerance_input.setMaximumWidth(90)
+
+        self.max_iterations_input = QSpinBox()
+        self.max_iterations_input.setRange(1, 5000)
+        self.max_iterations_input.setValue(100)
+
+        self.error_type_input = QComboBox()
+        for text, value in self.ERROR_TYPES:
+            self.error_type_input.addItem(text, value)
+
+    def create_layout(self):
+        main_layout = QVBoxLayout(self)
+
+        main_layout.addWidget(self.x0_label)
+        main_layout.addWidget(self.x0_table)
+
+        options_layout = QHBoxLayout()
+        options_layout.setSpacing(8)
+
+        options_layout.addWidget(QLabel("Tolerancia:"))
+        options_layout.addWidget(self.tolerance_input)
+        options_layout.addSpacing(8)
+
+        options_layout.addWidget(QLabel("Iteraciones máx.:"))
+        options_layout.addWidget(self.max_iterations_input)
+        options_layout.addSpacing(8)
+
+        options_layout.addWidget(QLabel("Error (norma ∞):"))
+        options_layout.addWidget(self.error_type_input)
+        options_layout.addStretch()
+
+        main_layout.addLayout(options_layout)
+
+    def update_table(self):
+        n = self.dimension
+
+        self.x0_table.setRowCount(1)
+        self.x0_table.setColumnCount(n)
+        self.x0_table.setHorizontalHeaderLabels(
+            [f"x{i + 1}" for i in range(n)]
+        )
+
+        # Valor inicial visible: ceros
+        for i in range(n):
+            self.x0_table.setItem(0, i, QTableWidgetItem("0"))
+
+        frame = 2 * self.x0_table.frameWidth()
+        self.x0_table.setFixedHeight(
+            self.HEADER_HEIGHT + self.ROW_HEIGHT + frame
+        )
+
+    def set_dimension(self, new_dimension):
+        """Cambia la cantidad de componentes conservando lo ya escrito."""
+        old_values = [
+            self._cell_text(i) for i in range(self.dimension)
+        ]
+
+        self.dimension = new_dimension
+        self.update_table()
+
+        for i in range(min(len(old_values), new_dimension)):
+            self.x0_table.setItem(0, i, QTableWidgetItem(old_values[i]))
+
+    def _cell_text(self, column):
+        item = self.x0_table.item(0, column)
+        return item.text() if item is not None else ""
+
+    def get_parameters(self):
+        """Devuelve un diccionario listo para pasar a solve_jacobi.
+
+        Una celda vacía del vector inicial se interpreta como 0.
+        Lanza ValueError si algún dato no es válido.
+        """
+        x0 = []
+
+        for i in range(self.dimension):
+            text = self._cell_text(i)
+            x0.append(parse_float(text, f"x₀[{i + 1}]") if text.strip() else 0.0)
+
+        tol = parse_float(self.tolerance_input.text(), "la tolerancia")
+
+        if tol <= 0:
+            raise ValueError("La tolerancia debe ser un número mayor que cero.")
+
+        return {
+            "x0": x0,
+            "tol": tol,
+            "max_iter": self.max_iterations_input.value(),
+            "error_type": self.error_type_input.currentData(),
+        }

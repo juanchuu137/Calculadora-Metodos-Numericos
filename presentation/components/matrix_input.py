@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
@@ -11,9 +11,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from presentation.components.input_utils import parse_float
+
 
 class MatrixInput(QWidget):
     """Componente para ingresar una matriz A (n x n) y un vector b (n)."""
+
+    # Se emite cuando el usuario cambia la dimensión (con el nuevo valor)
+    dimension_changed = Signal(int)
 
     MIN_DIMENSION = 2
     MAX_DIMENSION = 10
@@ -21,7 +26,7 @@ class MatrixInput(QWidget):
     HEADER_WIDTH = 75          # ancho del encabezado de filas ("Fila 10")
     ROW_HEIGHT = 36
     HEADER_HEIGHT = 36
-    MIN_COLUMN_WIDTH = 48      # ancho mínimo legible de una columna
+    MIN_COLUMN_WIDTH = 58      # ancho mínimo legible de una columna
     VECTOR_GROUP_WIDTH = 215   # el vector b siempre es angosto
 
     def __init__(self, parent=None):
@@ -194,20 +199,14 @@ class MatrixInput(QWidget):
                     i, 0, QTableWidgetItem(old_vector[i])
                 )
 
+        self.dimension_changed.emit(new_dimension)
+
     # ------------------------------------------------------------------
     # Lectura de datos
     # ------------------------------------------------------------------
     def _read_cell(self, table, row, col, label):
         """Lee una celda como float o lanza ValueError con un mensaje claro."""
-        text = self._cell_text(table, row, col).strip()
-
-        if not text:
-            raise ValueError(f"Falta ingresar el valor de {label}")
-
-        try:
-            return float(text.replace(",", "."))
-        except ValueError:
-            raise ValueError(f"El valor de {label} no es válido") from None
+        return parse_float(self._cell_text(table, row, col), label)
 
     def get_data(self):
         """Devuelve (A, b) como listas de floats. Lanza ValueError si hay datos inválidos."""

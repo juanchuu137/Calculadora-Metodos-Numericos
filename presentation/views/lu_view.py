@@ -1,8 +1,6 @@
-import numpy as np
 from PySide6.QtWidgets import (
     QGroupBox,
     QMessageBox,
-    QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
 )
@@ -10,18 +8,10 @@ from PySide6.QtWidgets import (
 from numerical_methods.linear_systems.lu import solve_lu
 from presentation.components.matrix_input import MatrixInput
 from presentation.components.method_page import MethodPage
-
-
-def format_array(array):
-    """Formatea un arreglo de numpy sin cortes de línea."""
-    return np.array2string(
-        array, precision=4, suppress_small=True, max_line_width=1000
-    )
+from presentation.components.results_text import ResultsText, format_array
 
 
 class LUView(MethodPage):
-
-    EMPTY_HEIGHT = 90
 
     def __init__(self):
         super().__init__(
@@ -42,13 +32,8 @@ class LUView(MethodPage):
         self.calculate_button = QPushButton("Calcular factorización LU")
         self.calculate_button.clicked.connect(self.calculate_lu)
 
-        # Área de resultados: texto monoespaciado, seleccionable y sin cortes
-        self.results_text = QPlainTextEdit()
-        self.results_text.setObjectName("resultsText")
-        self.results_text.setReadOnly(True)
-        self.results_text.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
-        self.results_text.setPlaceholderText("Los resultados aparecerán aquí.")
-        self.results_text.setFixedHeight(self.EMPTY_HEIGHT)
+        # Área de resultados
+        self.results_text = ResultsText()
 
         results_group = QGroupBox("Resultados")
         results_layout = QVBoxLayout(results_group)
@@ -59,16 +44,6 @@ class LUView(MethodPage):
         self.main_layout.addWidget(self.calculate_button)
         self.main_layout.addWidget(results_group)
         self.main_layout.addStretch()
-
-    def show_results(self, text):
-        """Muestra el texto y ajusta la altura para que se vea completo."""
-        self.results_text.setPlainText(text)
-
-        lines = text.count("\n") + 1
-        line_height = self.results_text.fontMetrics().lineSpacing()
-
-        # Altura exacta + margen + espacio para la barra horizontal
-        self.results_text.setFixedHeight(lines * line_height + 45)
 
     def calculate_lu(self):
         try:
@@ -83,7 +58,7 @@ class LUView(MethodPage):
                 "Sistema resuelto correctamente."
             )
 
-            self.show_results(output)
+            self.results_text.show_text(output)
 
         except ValueError as error:
             QMessageBox.warning(self, "Error en los datos", str(error))

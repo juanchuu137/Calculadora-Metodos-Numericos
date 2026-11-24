@@ -225,3 +225,20 @@ QScrollArea {
     font-family: Consolas, "Courier New", monospace;
     font-size: 13px;
 }
+
+/* Selector desplegable */
+
+QComboBox {
+    color: #203754;
+    background-color: #FFFFFF;
+    border: 1px solid #DCE4ED;
+    border-radius: 5px;
+    padding: 5px 10px;
+}
+
+QComboBox QAbstractItemView {
+    color: #203754;
+    background-color: #FFFFFF;
+    selection-background-color: #D6EAF8;
+    selection-color: #172B46;
+}
