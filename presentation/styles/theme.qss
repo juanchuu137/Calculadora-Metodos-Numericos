@@ -1,0 +1,203 @@
+
+/* Estilo general */
+
+QMainWindow {
+    background-color: #F2F5F9;
+}
+
+QWidget {
+    font-family: "Segoe UI";
+    font-size: 14px;
+}
+
+/* Menú lateral */
+
+#sidebar {
+    background-color: #172B46;
+}
+
+#logo {
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+#sidebarSubtitle {
+    color: #AFC2D8;
+    font-size: 12px;
+}
+
+#menuLabel {
+    color: #829BB7;
+    font-size: 11px;
+    font-weight: bold;
+    padding-bottom: 8px;
+}
+
+#menuButton {
+    color: #DCE6F1;
+    background-color: transparent;
+    border: none;
+    border-radius: 7px;
+    padding: 12px;
+    text-align: left;
+}
+
+#menuButton:hover {
+    background-color: #294461;
+}
+
+#menuButton:checked {
+    background-color: #347DB5;
+    color: white;
+    font-weight: bold;
+}
+
+#sidebarFooter {
+    color: #829BB7;
+    font-size: 11px;
+}
+
+/* Títulos */
+
+#pageTitle {
+    color: #172B46;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+#pageSubtitle {
+    color: #718096;
+    font-size: 14px;
+}
+
+/* Tarjetas de inicio */
+
+#methodCard {
+    background-color: white;
+    color: #203754;
+    border: 1px solid #DCE4ED;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: left;
+    padding: 20px;
+}
+
+#methodCard:hover {
+    background-color: #E9F3FC;
+    border: 1px solid #347DB5;
+}
+
+/* Panel de contenido */
+
+#contentPanel {
+    background-color: white;
+    border: 1px solid #DCE4ED;
+    border-radius: 10px;
+    min-height: 250px;
+}
+
+#placeholderText {
+    color: #718096;
+    font-size: 14px;
+}
+
+
+/* Componentes del módulo LU */
+
+/* Etiquetas */
+QLabel {
+    color: #203754;
+}
+
+/* Botón de cálculo */
+QPushButton {
+    color: #FFFFFF;
+    background-color: #347DB5;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 16px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #286895;
+}
+
+/* Contenedores */
+QGroupBox {
+    color: #172B46;
+    background-color: #FFFFFF;
+    border: 1px solid #DCE4ED;
+    border-radius: 10px;
+    margin-top: 12px;
+    padding: 12px;
+    font-weight: bold;
+}
+
+QGroupBox::title {
+    color: #172B46;
+    subcontrol-origin: margin;
+    left: 12px;
+    padding: 0 5px;
+}
+
+
+/* Tablas de ingreso de matrices */
+
+QTableWidget {
+    color: #203754;
+    background-color: #FFFFFF;
+    alternate-background-color: #F2F5F9;
+    gridline-color: #DCE4ED;
+    border: 1px solid #DCE4ED;
+    border-radius: 5px;
+    selection-background-color: #D6EAF8;
+    selection-color: #172B46;
+}
+
+/* Texto de las celdas */
+QTableWidget::item {
+    color: #203754;
+    padding: 5px;
+}
+
+/* Editor interno de las celdas */
+QTableWidget QLineEdit {
+    color: #203754;
+    background-color: #FFFFFF;
+    selection-color: #FFFFFF;
+    selection-background-color: #347DB5;
+    border: 1px solid #347DB5;
+    padding: 3px;
+}
+
+/* Encabezados */
+QHeaderView::section {
+    color: #FFFFFF;
+    background-color: #347DB5;
+    padding: 7px;
+    border: none;
+    font-weight: bold;
+}
+
+
+/* Selector de dimensión */
+QSpinBox {
+    color: #203754;
+    background-color: #FFFFFF;
+    border: 1px solid #DCE4ED;
+    border-radius: 5px;
+    padding: 5px;
+}
+
+/* Campos de entrada */
+QLineEdit {
+    color: #203754;
+    background-color: #FFFFFF;
+    border: 1px solid #DCE4ED;
+    border-radius: 5px;
+    padding: 5px;
+}
+
