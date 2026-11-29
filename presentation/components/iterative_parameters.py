@@ -5,7 +5,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLabel,
-    QLineEdit,
     QSpinBox,
     QTableWidget,
     QTableWidgetItem,
@@ -13,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from presentation.components.input_utils import parse_float
+from presentation.components.number_format import format_tolerance
 
 
 class IterativeParametersInput(QGroupBox):
@@ -25,10 +25,10 @@ class IterativeParametersInput(QGroupBox):
     ROW_HEIGHT = 36
     HEADER_HEIGHT = 36
 
-    ERROR_TYPES = [
+    ERROR_TYPES = (
         ("Absoluto", "absolute"),
         ("Relativo", "relative"),
-    ]
+    )
 
     def __init__(self, dimension=3, parent=None):
         super().__init__("Parámetros del método", parent)
@@ -56,8 +56,15 @@ class IterativeParametersInput(QGroupBox):
         )
         self.x0_table.verticalHeader().setDefaultSectionSize(self.ROW_HEIGHT)
 
-        self.tolerance_input = QLineEdit("1e-6")
-        self.tolerance_input.setMaximumWidth(90)
+        # La tolerancia se elige como cantidad de decimales de precisión:
+        # 6 decimales equivale a una tolerancia de 0.000001
+        self.decimals_input = QSpinBox()
+        self.decimals_input.setRange(1, 12)
+        self.decimals_input.setValue(6)
+        self.decimals_input.setSuffix(" decimales")
+
+        self.tolerance_hint = QLabel()
+        self.tolerance_hint.setObjectName("hintLabel")
 
         self.max_iterations_input = QSpinBox()
         self.max_iterations_input.setRange(1, 5000)
@@ -66,6 +73,11 @@ class IterativeParametersInput(QGroupBox):
         self.error_type_input = QComboBox()
         for text, value in self.ERROR_TYPES:
             self.error_type_input.addItem(text, value)
+
+        self.error_type_input.setToolTip(
+            "Se mide con la norma ∞: la mayor diferencia entre una "
+            "iteración y la anterior."
+        )
 
     def create_layout(self):
         main_layout = QVBoxLayout(self)
@@ -76,19 +88,48 @@ class IterativeParametersInput(QGroupBox):
         options_layout = QHBoxLayout()
         options_layout.setSpacing(8)
 
-        options_layout.addWidget(QLabel("Tolerancia:"))
-        options_layout.addWidget(self.tolerance_input)
+        options_layout.addWidget(QLabel("Precisión:"))
+        options_layout.addWidget(self.decimals_input)
         options_layout.addSpacing(8)
 
         options_layout.addWidget(QLabel("Iteraciones máx.:"))
         options_layout.addWidget(self.max_iterations_input)
         options_layout.addSpacing(8)
 
-        options_layout.addWidget(QLabel("Error (norma ∞):"))
+        options_layout.addWidget(QLabel("Error:"))
         options_layout.addWidget(self.error_type_input)
         options_layout.addStretch()
 
         main_layout.addLayout(options_layout)
+        main_layout.addWidget(self.tolerance_hint)
+
+        # La frase explicativa se actualiza al cambiar la precisión o el error
+        self.decimals_input.valueChanged.connect(self.update_tolerance_hint)
+        self.error_type_input.currentIndexChanged.connect(
+            self.update_tolerance_hint
+        )
+        self.update_tolerance_hint()
+
+    def tolerance(self):
+        """Tolerancia correspondiente a los decimales elegidos (10^-decimales)."""
+        return 10.0 ** (-self.decimals_input.value())
+
+    def update_tolerance_hint(self):
+        """Explica la tolerancia en palabras, en decimal o en porcentaje."""
+        tolerance = self.tolerance()
+
+        if self.error_type_input.currentData() == "relative":
+            text = (
+                "Se detiene cuando el error relativo sea menor que "
+                f"{format_tolerance(tolerance, as_percent=True)} %"
+            )
+        else:
+            text = (
+                "Se detiene cuando el error sea menor que "
+                f"{format_tolerance(tolerance)}"
+            )
+
+        self.tolerance_hint.setText(text)
 
     def update_table(self):
         n = self.dimension
@@ -136,14 +177,9 @@ class IterativeParametersInput(QGroupBox):
             text = self._cell_text(i)
             x0.append(parse_float(text, f"x₀[{i + 1}]") if text.strip() else 0.0)
 
-        tol = parse_float(self.tolerance_input.text(), "la tolerancia")
-
-        if tol <= 0:
-            raise ValueError("La tolerancia debe ser un número mayor que cero.")
-
         return {
             "x0": x0,
-            "tol": tol,
+            "tol": self.tolerance(),
             "max_iter": self.max_iterations_input.value(),
             "error_type": self.error_type_input.currentData(),
         }
