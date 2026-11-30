@@ -311,9 +311,7 @@ Calculadora-Metodos-Numericos/
 │   ├── views/                     # Una pantalla por método
 │   ├── components/                # Componentes reutilizables (tablas, entradas…)
 │   └── styles/theme.qss           # Estilos visuales
-├── tests/                         # Pruebas automáticas (pytest)
-├── application/                   # Reservado para ampliaciones (sin uso actual)
-└── domain/                        # Reservado para ampliaciones (sin uso actual)
+└── tests/                         # Pruebas automáticas (pytest)
 ```
 
 La lógica matemática (`numerical_methods/`) está separada de la interfaz (`presentation/`): los algoritmos pueden usarse o probarse sin abrir ninguna ventana.
