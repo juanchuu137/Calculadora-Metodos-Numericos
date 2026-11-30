@@ -74,3 +74,16 @@ def test_huge_errors_are_capped():
 def test_format_value(value, expected):
     assert format_value(value) == expected
     assert "e" not in format_value(value).lower()
+
+
+def test_format_tolerance_text():
+    from presentation.components.number_format import format_tolerance_text
+
+    assert format_tolerance_text(1e-6, relative=False) == "0.000001 (error absoluto)"
+    assert format_tolerance_text(1e-6, relative=True) == "0.0001 % (error relativo)"
+
+
+def test_tiny_errors_are_shown_as_below_the_floor():
+    assert format_error(2.2e-16) == "< 0.000000000001"
+    assert format_error(0.0) == "0"
+    assert format_error(1e-11) != "< 0.000000000001"

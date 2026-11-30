@@ -7,6 +7,11 @@ import numpy as np
 DISPLAY_LIMIT = 1e9
 
 
+# Valores positivos por debajo de este umbral se muestran como "< 0.000000000001"
+# (son ruido numérico: un residuo de 2.2e-16 equivale a cero)
+DISPLAY_FLOOR = 1e-12
+
+
 def _limit_text():
     return f"{DISPLAY_LIMIT:.0f}"
 
@@ -40,6 +45,9 @@ def format_error(error, as_percent=False):
     if value >= DISPLAY_LIMIT:
         return f"> {_limit_text()}"
 
+    if 0 < value < DISPLAY_FLOOR:
+        return f"< {format(Decimal(repr(DISPLAY_FLOOR)), 'f')}"
+
     return np.format_float_positional(
         value, precision=4, unique=False, fractional=False, trim="-"
     )
@@ -62,3 +70,19 @@ def format_value(value, decimals=6):
         return f"< -{_limit_text()}"
 
     return f"{value:.{decimals}f}"
+
+
+def format_tolerance_text(tolerance, relative):
+    """Describe la tolerancia y el tipo de error, sin notación científica.
+
+    format_tolerance_text(1e-6, relative=False) -> "0.000001 (error absoluto)"
+    format_tolerance_text(1e-6, relative=True)  -> "0.0001 % (error relativo)"
+    """
+
+    if relative:
+        return (
+            f"{format_tolerance(tolerance, as_percent=True)} % "
+            "(error relativo)"
+        )
+
+    return f"{format_tolerance(tolerance)} (error absoluto)"

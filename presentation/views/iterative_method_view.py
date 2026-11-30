@@ -12,7 +12,7 @@ from presentation.components.matrix_input import MatrixInput
 from presentation.components.method_page import MethodPage
 from presentation.components.number_format import (
     format_error,
-    format_tolerance,
+    format_tolerance_text,
     format_value,
 )
 from presentation.components.results_table import ResultsTable
@@ -133,15 +133,7 @@ class IterativeMethodView(MethodPage):
         else:
             verdict = "no converge (ρ ≥ 1)"
 
-        if relative:
-            tolerance_text = (
-                f"{format_tolerance(parameters['tol'], as_percent=True)} % "
-                "(error relativo)"
-            )
-        else:
-            tolerance_text = (
-                f"{format_tolerance(parameters['tol'])} (error absoluto)"
-            )
+        tolerance_text = format_tolerance_text(parameters["tol"], relative)
 
         lines = [
             status,

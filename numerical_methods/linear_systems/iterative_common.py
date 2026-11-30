@@ -24,6 +24,19 @@ def spectral_radius(matrix):
     return float(np.max(np.abs(np.linalg.eigvals(matrix))))
 
 
+def validate_parameters(tol, max_iter, error_type):
+    """Valida los parámetros comunes de los métodos iterativos."""
+
+    if not tol > 0:
+        raise ValueError("La tolerancia debe ser un número mayor que cero.")
+
+    if max_iter < 1:
+        raise ValueError("El máximo de iteraciones debe ser al menos 1.")
+
+    if error_type not in (ERROR_ABSOLUTE, ERROR_RELATIVE):
+        raise ValueError("El tipo de error no es válido.")
+
+
 def prepare_inputs(A, b, x0, tol, max_iter, error_type, method_name):
     """
     Convierte los datos a arreglos de numpy y los valida.
@@ -61,14 +74,7 @@ def prepare_inputs(A, b, x0, tol, max_iter, error_type, method_name):
     if not np.all(np.isfinite(x0)):
         raise ValueError("El vector inicial contiene valores no válidos.")
 
-    if not tol > 0:
-        raise ValueError("La tolerancia debe ser un número mayor que cero.")
-
-    if max_iter < 1:
-        raise ValueError("El máximo de iteraciones debe ser al menos 1.")
-
-    if error_type not in (ERROR_ABSOLUTE, ERROR_RELATIVE):
-        raise ValueError("El tipo de error no es válido.")
+    validate_parameters(tol, max_iter, error_type)
 
     zero_rows = np.flatnonzero(np.abs(np.diag(A)) < 1e-12)
 

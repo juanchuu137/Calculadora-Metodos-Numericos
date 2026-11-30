@@ -14,6 +14,7 @@ class ResultsTable(QTableWidget):
     MAX_VISIBLE_ROWS = 12
     FIRST_COLUMN_WIDTH = 60
     MIN_COLUMN_WIDTH = 100
+    CELL_PADDING = 28
 
     def __init__(self):
         super().__init__()
@@ -31,7 +32,26 @@ class ResultsTable(QTableWidget):
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
 
+        # Ancho que necesita el contenido de cada columna
+        self.content_widths = []
+
         self.hide()
+
+    def measure_columns(self, headers, rows):
+        """Calcula el ancho que necesita cada columna para verse completa."""
+        cell_metrics = self.fontMetrics()
+        header_metrics = self.horizontalHeader().fontMetrics()
+
+        widths = []
+        for c, header in enumerate(headers):
+            width = header_metrics.horizontalAdvance(header)
+
+            for row in rows:
+                width = max(width, cell_metrics.horizontalAdvance(row[c]))
+
+            widths.append(width + self.CELL_PADDING)
+
+        return widths
 
     def show_rows(self, headers, rows):
         """Llena la tabla. `rows` es una lista de listas de textos."""
@@ -46,33 +66,42 @@ class ResultsTable(QTableWidget):
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 self.setItem(r, c, item)
 
+        self.content_widths = self.measure_columns(headers, rows)
+
         self.show()
         self.scrollToTop()
         self.distribute_columns()
         self.adjust_height()
 
+    def data_column_widths(self):
+        """Ancho mínimo de cada columna de datos (todas menos la primera)."""
+        return [
+            max(self.MIN_COLUMN_WIDTH, width)
+            for width in self.content_widths[1:]
+        ]
+
     def distribute_columns(self):
-        """Columnas de datos del mismo ancho (mínimo MIN_COLUMN_WIDTH)."""
+        """Cada columna recibe lo que necesita; el espacio sobrante se reparte igual."""
         columns = self.columnCount()
 
-        if columns == 0:
+        if columns == 0 or len(self.content_widths) != columns:
             return
 
         header = self.horizontalHeader()
         header.resizeSection(0, self.FIRST_COLUMN_WIDTH)
 
-        data_columns = columns - 1
+        needs = self.data_column_widths()
 
-        if data_columns == 0:
+        if not needs:
             return
 
         available = self.viewport().width() - self.FIRST_COLUMN_WIDTH
-        width, remainder = divmod(max(available, 0), data_columns)
+        extra = max(available - sum(needs), 0)
+        share, remainder = divmod(extra, len(needs))
 
-        # El resto de píxeles se reparte de a uno para que queden parejas
-        for c in range(1, columns):
-            extra = 1 if (c - 1) < remainder and width >= self.MIN_COLUMN_WIDTH else 0
-            header.resizeSection(c, max(width, self.MIN_COLUMN_WIDTH) + extra)
+        for i, need in enumerate(needs):
+            bonus = share + (1 if i < remainder else 0)
+            header.resizeSection(i + 1, need + bonus)
 
     def adjust_height(self):
         """Altura según las filas visibles, reservando espacio para el scroll horizontal."""
@@ -92,9 +121,7 @@ class ResultsTable(QTableWidget):
         )
         viewport_width = self.width() - frame - scrollbar_width
 
-        needed_width = (
-            self.FIRST_COLUMN_WIDTH + (columns - 1) * self.MIN_COLUMN_WIDTH
-        )
+        needed_width = self.FIRST_COLUMN_WIDTH + sum(self.data_column_widths())
         extra = (
             self.horizontalScrollBar().sizeHint().height()
             if needed_width > viewport_width

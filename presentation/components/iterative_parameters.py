@@ -30,17 +30,25 @@ class IterativeParametersInput(QGroupBox):
         ("Relativo", "relative"),
     )
 
-    def __init__(self, dimension=3, parent=None):
+    def __init__(self, dimension=3, default_x0="0", x0_label=None, parent=None):
         super().__init__("Parámetros del método", parent)
 
         self.dimension = dimension
+        self.default_x0 = default_x0
+        self.x0_label_text = x0_label or (
+            "Vector inicial x₀ (una celda vacía se toma como 0):"
+        )
+
+        # Nombres de las incógnitas (None = x1, x2, ...)
+        self.variable_names = None
 
         self.create_widgets()
         self.create_layout()
         self.update_table()
 
     def create_widgets(self):
-        self.x0_label = QLabel("Vector inicial x₀ (una celda vacía se toma como 0):")
+        self.x0_label = QLabel(self.x0_label_text)
+        self.x0_label.setWordWrap(True)
 
         self.x0_table = QTableWidget()
         self.x0_table.verticalHeader().setVisible(False)
@@ -136,18 +144,30 @@ class IterativeParametersInput(QGroupBox):
 
         self.x0_table.setRowCount(1)
         self.x0_table.setColumnCount(n)
-        self.x0_table.setHorizontalHeaderLabels(
-            [f"x{i + 1}" for i in range(n)]
-        )
+        self.update_headers()
 
-        # Valor inicial visible: ceros
+        # Valor inicial visible
         for i in range(n):
-            self.x0_table.setItem(0, i, QTableWidgetItem("0"))
+            self.x0_table.setItem(0, i, QTableWidgetItem(self.default_x0))
 
         frame = 2 * self.x0_table.frameWidth()
         self.x0_table.setFixedHeight(
             self.HEADER_HEIGHT + self.ROW_HEIGHT + frame
         )
+
+    def update_headers(self):
+        """Rotula las columnas con los nombres de las incógnitas."""
+        names = self.variable_names
+
+        if not names or len(names) != self.dimension:
+            names = [f"x{i + 1}" for i in range(self.dimension)]
+
+        self.x0_table.setHorizontalHeaderLabels(list(names))
+
+    def set_variable_names(self, names):
+        """Define los nombres de las incógnitas (o None para x1, x2, ...)."""
+        self.variable_names = list(names) if names else None
+        self.update_headers()
 
     def set_dimension(self, new_dimension):
         """Cambia la cantidad de componentes conservando lo ya escrito."""
@@ -156,6 +176,7 @@ class IterativeParametersInput(QGroupBox):
         ]
 
         self.dimension = new_dimension
+        self.variable_names = None
         self.update_table()
 
         for i in range(min(len(old_values), new_dimension)):

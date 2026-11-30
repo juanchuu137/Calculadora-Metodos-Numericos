@@ -35,6 +35,8 @@ class MethodPage(QWidget):
 
         subtitle = QLabel(description)
         subtitle.setObjectName("pageSubtitle")
+        # Si la descripción es larga, se ajusta en vez de ensanchar la página
+        subtitle.setWordWrap(True)
 
         self.main_layout.addWidget(heading)
         self.main_layout.addWidget(subtitle)
